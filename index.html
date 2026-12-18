@@ -7,9 +7,6 @@
   <style>
     :root {
       --bg: #0b0f17;
-      --bg-glow: radial-gradient(circle at 18% 0%, rgba(242, 152, 38, 0.16), transparent 42%),
-                 radial-gradient(circle at 88% 12%, rgba(242, 152, 38, 0.08), transparent 36%),
-                 #0b0f17;
       --surface: #121923;
       --surface-2: #192230;
       --text: #f5f7fa;
@@ -18,198 +15,424 @@
       --accent-bright: #ffb045;
       --accent-ink: #14110b;
       --accent-soft: rgba(242, 152, 38, 0.14);
-      --border: rgba(242, 152, 38, 0.24);
+      --border: rgba(242, 152, 38, 0.28);
       --border-subtle: rgba(255, 255, 255, 0.08);
       --ok: #22c55e;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html { scroll-behavior: smooth; }
-    body { background: var(--bg-glow); color: var(--text); line-height: 1.55; padding-bottom: 88px; }
-    .container { max-width: 520px; margin: 0 auto; padding: 0 16px; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 96px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated Ambient Background */
+    .bg-animated {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(242, 152, 38, 0.16), transparent 42%),
+        radial-gradient(circle at 86% 24%, rgba(255, 176, 69, 0.10), transparent 40%),
+        var(--bg);
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.32;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 340px; height: 340px;
+      background: #f29826;
+      top: -80px; left: -90px;
+      animation-duration: 16s;
+    }
+    .orb-2 {
+      width: 280px; height: 280px;
+      background: #ffb045;
+      top: 38%; right: -100px;
+      opacity: 0.22;
+      animation-duration: 21s;
+      animation-delay: -5s;
+    }
+    .orb-3 {
+      width: 320px; height: 320px;
+      background: #d97706;
+      bottom: -90px; left: 20%;
+      opacity: 0.2;
+      animation-duration: 24s;
+      animation-delay: -9s;
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(242, 152, 38, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(242, 152, 38, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      animation: driftGrid 28s linear infinite;
+      mask-image: radial-gradient(circle at 50% 35%, black 35%, transparent 90%);
+      -webkit-mask-image: radial-gradient(circle at 50% 35%, black 35%, transparent 90%);
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(36px, 44px) scale(1.12); }
+      100% { transform: translate(-24px, 72px) scale(0.95); }
+    }
+    @keyframes driftGrid {
+      from { background-position: 0 0; }
+      to { background-position: 40px 40px; }
+    }
+
+    .container { max-width: 480px; margin: 0 auto; padding: 0 16px; position: relative; z-index: 1; }
+
+    /* Top Running Ticker */
+    .ticker-wrap {
+      overflow: hidden;
+      background: rgba(242, 152, 38, 0.12);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 0;
+      backdrop-filter: blur(8px);
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      gap: 28px;
+      animation: marquee 24s linear infinite;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--accent-bright);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .ticker-track span { white-space: nowrap; }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Top Highlight Banner */
+    .top-banner {
+      margin: 18px 0 22px;
+      background: linear-gradient(135deg, rgba(22, 31, 44, 0.92) 0%, rgba(16, 22, 32, 0.92) 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+    }
+    .top-banner-text h2 { font-size: 1rem; font-weight: 800; line-height: 1.25; margin-bottom: 3px; }
+    .top-banner-text h2 em { font-style: normal; color: var(--accent-bright); }
+    .top-banner-text p { font-size: 0.78rem; color: var(--muted); }
+    .guarantee-badge {
+      flex-shrink: 0;
+      width: 68px; height: 68px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; line-height: 1.05; color: var(--accent-bright); font-weight: 900;
+      box-shadow: 0 0 20px rgba(242, 152, 38, 0.25);
+    }
+    .guarantee-badge small { font-size: 0.52rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.9; }
+    .guarantee-badge span { font-size: 0.78rem; }
 
     /* Hero */
-    .hero { padding: 40px 0 20px; text-align: center; }
+    .hero { text-align: center; padding-bottom: 18px; }
+    .brand-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
+      background: var(--accent-soft); border: 1px solid var(--border);
+      color: var(--accent-bright); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em;
+      text-transform: uppercase; margin-bottom: 12px;
+    }
     .hero h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 10px; }
     .hero h1 em { font-style: normal; color: var(--accent); }
-    .hero-sub { color: var(--muted); font-size: 0.96rem; margin-bottom: 22px; }
+    .hero-sub { font-size: 0.94rem; color: var(--muted); margin-bottom: 20px; }
+    .hero-sub strong { color: var(--text); }
 
-    /* Offer Card */
+    /* Main Offer Card */
     .offer-card {
-      background: linear-gradient(180deg, #161f2c 0%, #101620 100%);
+      background: linear-gradient(180deg, rgba(22, 31, 44, 0.94) 0%, rgba(16, 22, 32, 0.94) 100%);
       border: 1px solid var(--border);
-      border-radius: 22px;
+      border-radius: 24px;
       padding: 22px;
       text-align: left;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-      margin-bottom: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      margin-bottom: 22px;
+      backdrop-filter: blur(12px);
     }
     .tool-icons { display: flex; gap: 8px; margin-bottom: 14px; }
     .tool-icon {
-      width: 34px; height: 34px; border-radius: 9px;
+      width: 38px; height: 38px; border-radius: 11px;
       background: var(--surface-2); border: 1px solid var(--border-subtle);
-      display: grid; place-items: center; font-size: 0.95rem;
+      display: grid; place-items: center; font-size: 1.05rem;
     }
-    .offer-title { font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; }
-    .offer-desc { font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
-    .meta-row {
-      display: flex; flex-wrap: wrap; gap: 12px;
-      font-size: 0.8rem; color: var(--muted); margin-bottom: 14px;
-    }
-    .meta-row span { display: inline-flex; align-items: center; gap: 5px; }
-
-    .price-old-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-    .price-old { font-size: 0.95rem; color: var(--muted); text-decoration: line-through; }
+    .offer-title { font-size: 1.38rem; font-weight: 800; margin-bottom: 6px; }
+    .offer-desc { font-size: 0.88rem; color: var(--muted); margin-bottom: 12px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.78rem; color: var(--muted); margin-bottom: 14px; }
+    .price-old-row { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+    .price-old { font-size: 0.94rem; color: var(--muted); text-decoration: line-through; }
     .save-tag {
-      font-size: 0.72rem; font-weight: 800;
-      background: var(--accent-soft); color: var(--accent-bright);
-      border: 1px solid var(--border); padding: 2px 8px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 800; color: var(--accent-bright);
+      background: var(--accent-soft); border: 1px solid var(--border);
+      padding: 2px 9px; border-radius: 999px;
     }
     .price-now-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 18px; }
-    .price-now { font-size: 2.1rem; font-weight: 900; letter-spacing: -0.02em; }
-    .price-note { font-size: 0.86rem; color: var(--muted); }
+    .price-now { font-size: 2.2rem; font-weight: 900; letter-spacing: -0.02em; }
+    .price-note { font-size: 0.85rem; color: var(--muted); }
 
-    .list-heading { font-size: 0.88rem; font-weight: 700; margin-bottom: 10px; color: #e2e8f0; }
+    .list-heading { font-size: 0.86rem; font-weight: 700; margin-bottom: 10px; color: #e2e8f0; }
     .check-list { list-style: none; display: grid; gap: 9px; margin-bottom: 20px; }
-    .check-list li { display: flex; align-items: flex-start; gap: 9px; font-size: 0.88rem; color: #dbe3ee; }
+    .check-list li { display: flex; align-items: flex-start; gap: 9px; font-size: 0.86rem; color: #dbe3ee; }
     .check-list li::before { content: "✓"; color: var(--accent); font-weight: 900; flex-shrink: 0; }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       width: 100%; padding: 14px 18px; border-radius: 14px;
       font-size: 0.95rem; font-weight: 800; text-decoration: none; border: 0; cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
     }
-    .btn-primary { background: var(--accent); color: var(--accent-ink); }
-    .btn-primary:hover { background: var(--accent-bright); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(90deg, var(--accent), var(--accent-bright));
+      color: var(--accent-ink);
+      box-shadow: 0 8px 24px rgba(242, 152, 38, 0.3);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
     .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border-subtle); margin-top: 10px; }
-    .secure-note { text-align: center; font-size: 0.76rem; color: var(--muted); margin-top: 10px; }
+    .secure-note { text-align: center; font-size: 0.74rem; color: var(--muted); margin-top: 10px; }
 
-    /* Sections */
-    section { padding: 26px 0; }
-    .sec-kicker { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; color: var(--accent); text-transform: uppercase; margin-bottom: 6px; }
-    .sec-title { font-size: 1.55rem; line-height: 1.2; margin-bottom: 6px; }
-    .sec-title em { font-style: normal; color: var(--accent); }
-    .sec-sub { font-size: 0.88rem; color: var(--muted); margin-bottom: 16px; }
-
-    /* Showcase Grid */
-    .showcase-card {
-      background: var(--surface); border: 1px solid var(--border-subtle);
-      border-radius: 20px; padding: 14px; margin-bottom: 14px;
+    /* Showcase Featured Box */
+    .featured-box {
+      background: rgba(18, 25, 35, 0.88); border: 1px solid var(--border-subtle);
+      border-radius: 22px; padding: 14px; margin-bottom: 26px; backdrop-filter: blur(8px);
     }
-    .showcase-pill {
+    .pill-head {
       display: inline-flex; align-items: center; gap: 6px;
       font-size: 0.74rem; color: var(--accent-bright);
       background: var(--accent-soft); border: 1px solid var(--border);
       padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
     }
-    .thumb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .thumb {
-      aspect-ratio: 4 / 5; border-radius: 14px; background: var(--surface-2);
-      border: 1px solid var(--border-subtle); position: relative; overflow: hidden;
-      display: flex; align-items: flex-end; padding: 10px;
+    .featured-stage {
+      aspect-ratio: 4 / 3; border-radius: 16px;
+      background: linear-gradient(145deg, #1d2738, #101620);
+      border: 1px solid var(--border-subtle);
+      position: relative; overflow: hidden;
+      display: flex; align-items: flex-end; justify-content: space-between; padding: 12px;
     }
-    .thumb::before {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(11,15,23,0.1) 0%, rgba(11,15,23,0.82) 100%);
+    .mini-inset {
+      width: 38%; aspect-ratio: 4 / 5; border-radius: 12px;
+      background: linear-gradient(160deg, #253042, #121923);
+      border: 1px solid var(--border); padding: 8px;
+      display: flex; flex-direction: column; justify-content: flex-end;
     }
-    .thumb-badge {
-      position: absolute; top: 8px; right: 8px; z-index: 2;
-      font-size: 0.65rem; font-weight: 800; padding: 3px 7px; border-radius: 6px;
-      background: rgba(11,15,23,0.75); color: var(--text); border: 1px solid var(--border-subtle);
+    .tag-chip {
+      display: inline-block; font-size: 0.62rem; font-weight: 800;
+      background: rgba(11,15,23,0.85); color: var(--text);
+      border: 1px solid var(--border-subtle); padding: 3px 7px; border-radius: 999px; width: fit-content;
     }
-    .thumb-title { position: relative; z-index: 2; font-size: 0.82rem; font-weight: 700; }
+
+    /* Section Header */
+    section { padding: 24px 0; }
+    .sec-kicker {
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em;
+      color: var(--accent); text-transform: uppercase; margin-bottom: 5px;
+    }
+    .sec-title { font-size: 1.55rem; line-height: 1.18; margin-bottom: 5px; }
+    .sec-title em { font-style: normal; color: var(--accent); }
+    .sec-sub { font-size: 0.86rem; color: var(--muted); margin-bottom: 14px; }
+
+    /* Hasil Karya Grid */
+    .works-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .work-card {
+      aspect-ratio: 4 / 5; border-radius: 16px;
+      background: linear-gradient(160deg, rgba(27, 36, 52, 0.92) 0%, rgba(15, 20, 30, 0.96) 100%);
+      border: 1px solid var(--border-subtle);
+      position: relative; overflow: hidden;
+      padding: 10px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .work-top { display: flex; justify-content: space-between; align-items: center; }
+    .work-label { font-size: 0.84rem; font-weight: 700; color: var(--text); }
 
     /* Testimoni Carousel */
+    .carousel-wrap { position: relative; }
     .h-scroll {
-      display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px;
-      scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+      display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px;
+      scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;
     }
+    .h-scroll::-webkit-scrollbar { display: none; }
     .testi-card {
       flex: 0 0 88%; scroll-snap-align: start;
-      background: var(--surface); border: 1px solid var(--border-subtle);
-      border-radius: 18px; padding: 16px;
+      background: rgba(18, 25, 35, 0.92); border: 1px solid var(--border-subtle);
+      border-radius: 20px; padding: 16px; backdrop-filter: blur(8px);
     }
     .testi-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .testi-user { display: flex; align-items: center; gap: 10px; }
     .avatar {
-      width: 36px; height: 36px; border-radius: 999px;
+      width: 38px; height: 38px; border-radius: 999px;
       background: var(--accent-soft); color: var(--accent-bright);
       border: 1px solid var(--border); display: grid; place-items: center; font-weight: 800;
     }
-    .testi-name { font-size: 0.9rem; font-weight: 700; }
-    .testi-role { font-size: 0.75rem; color: var(--muted); }
+    .testi-name { font-size: 0.92rem; font-weight: 700; }
+    .testi-role { font-size: 0.74rem; color: var(--muted); }
     .testi-tag {
-      font-size: 0.65rem; font-weight: 800; color: var(--accent-bright);
+      font-size: 0.64rem; font-weight: 800; color: var(--accent-bright);
       background: var(--accent-soft); border: 1px solid var(--border);
-      padding: 3px 8px; border-radius: 999px;
+      padding: 3px 9px; border-radius: 999px;
     }
     .testi-body {
-      background: var(--surface-2); border-radius: 12px; padding: 12px;
-      font-size: 0.85rem; color: #dbe3ee; border: 1px solid var(--border-subtle);
+      background: var(--surface-2); border: 1px solid var(--border-subtle);
+      border-radius: 14px; padding: 12px; font-size: 0.84rem; color: #dbe3ee;
     }
-    .disclaimer { font-size: 0.74rem; color: var(--muted); text-align: center; margin-top: 8px; }
+    .carousel-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 6px; }
+    .nav-btn {
+      width: 30px; height: 30px; border-radius: 999px;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border-subtle);
+      cursor: pointer; font-weight: 800;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 6px; height: 6px; border-radius: 999px; background: #3b4656; }
+    .dot.active { width: 18px; background: var(--accent); }
+    .disclaimer { font-size: 0.72rem; color: var(--muted); text-align: center; margin-top: 8px; }
 
-    /* Box List (Untuk Siapa & Isi Kelas) */
+    /* Panel Lists */
     .panel {
-      background: var(--surface); border: 1px solid var(--border-subtle);
-      border-radius: 18px; padding: 16px; display: grid; gap: 12px;
+      background: rgba(18, 25, 35, 0.92); border: 1px solid var(--border-subtle);
+      border-radius: 20px; padding: 16px; display: grid; gap: 13px; backdrop-filter: blur(8px);
     }
     .item-row { display: flex; align-items: flex-start; gap: 12px; }
     .icon-box {
-      width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
       background: var(--accent-soft); color: var(--accent);
-      border: 1px solid var(--border); display: grid; place-items: center; font-size: 0.9rem; font-weight: 800;
+      border: 1px solid var(--border); display: grid; place-items: center; font-size: 0.92rem; font-weight: 800;
     }
-    .item-row h3 { font-size: 0.92rem; margin-bottom: 2px; }
-    .item-row p { font-size: 0.82rem; color: var(--muted); }
+    .item-row h3 { font-size: 0.92rem; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .item-row p { font-size: 0.8rem; color: var(--muted); }
+    .bonus-tag {
+      font-size: 0.62rem; font-weight: 800; color: var(--accent-ink);
+      background: var(--accent); padding: 2px 7px; border-radius: 999px;
+    }
 
-    /* Marquee Chips */
-    .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    /* Running Marquee Chips (Materi) */
+    .marquee-box {
+      overflow: hidden;
+      margin: 12px -16px 0;
+      padding: 6px 0;
+      mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+    }
+    .marquee-row {
+      display: flex;
+      width: max-content;
+      gap: 8px;
+      margin-bottom: 8px;
+      animation: marquee 22s linear infinite;
+    }
+    .marquee-row.reverse { animation-direction: reverse; animation-duration: 26s; }
     .chip {
-      padding: 7px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      padding: 7px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
       background: var(--surface); color: var(--text); border: 1px solid var(--border-subtle);
+      white-space: nowrap;
     }
     .chip.highlight { background: var(--accent-soft); color: var(--accent-bright); border-color: var(--border); }
+    .more-note { text-align: center; font-size: 0.76rem; color: var(--muted); margin-top: 8px; }
 
     /* Final CTA */
     .final-cta {
-      background: linear-gradient(180deg, #161f2c 0%, #101620 100%);
-      border: 1px solid var(--border); border-radius: 22px;
+      background: linear-gradient(180deg, rgba(22, 31, 44, 0.95) 0%, rgba(16, 22, 32, 0.95) 100%);
+      border: 1px solid var(--border); border-radius: 24px;
       padding: 26px 20px; text-align: center; margin-top: 10px;
+      backdrop-filter: blur(10px);
     }
     .final-cta h2 { font-size: 1.5rem; margin-bottom: 4px; }
     .final-cta h2 em { font-style: normal; color: var(--accent); }
-    .final-cta .price-old { display: block; margin-top: 12px; }
-    .final-cta .price-now { display: block; font-size: 2.2rem; margin-bottom: 14px; }
+    .final-cta .price-old { display: block; margin-top: 14px; }
+    .final-cta .price-now { display: block; font-size: 2.3rem; margin-bottom: 14px; }
 
-    footer { text-align: center; font-size: 0.78rem; color: var(--muted); padding: 20px 0 8px; }
+    footer { text-align: center; font-size: 0.76rem; color: var(--muted); padding: 20px 0 8px; }
 
     /* Sticky Bottom Bar */
     .sticky-bar {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
       background: rgba(11, 15, 23, 0.94); backdrop-filter: blur(12px);
       border-top: 1px solid var(--border); padding: 10px 16px;
     }
     .sticky-inner {
-      max-width: 520px; margin: 0 auto;
+      max-width: 480px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
     .sticky-price strong { display: block; font-size: 1.05rem; line-height: 1.1; }
     .sticky-price span { font-size: 0.72rem; color: var(--muted); }
     .sticky-btn {
       padding: 11px 20px; border-radius: 12px; border: 0;
-      background: var(--accent); color: var(--accent-ink);
+      background: linear-gradient(90deg, var(--accent), var(--accent-bright));
+      color: var(--accent-ink);
       font-weight: 900; font-size: 0.86rem; text-decoration: none; flex-shrink: 0;
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <!-- Hero -->
-    <section class="hero">
-      <h1>Paling <em>Praktis</em> dari Nol</h1>
-      <p class="hero-sub">Mulai cukup pakai <strong>HP</strong>. Dibimbing langkah demi langkah sampai <strong>BISA</strong>.</p>
+  <!-- Animated Background -->
+  <div class="bg-animated">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="bg-grid"></div>
 
+  <!-- Running Ticker -->
+  <div class="ticker-wrap">
+    <div class="ticker-track">
+      <span>✦ 43 Materi Step-by-Step</span>
+      <span>• Update Desember 2026</span>
+      <span>• Jaminan Bisa 1–2 Hari</span>
+      <span>• Cukup Pakai HP</span>
+      <span>• Akses Selamanya</span>
+      <span>✦ 43 Materi Step-by-Step</span>
+      <span>• Update Desember 2026</span>
+      <span>• Jaminan Bisa 1–2 Hari</span>
+      <span>• Cukup Pakai HP</span>
+      <span>• Akses Selamanya</span>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- Top Banner -->
+    <div class="top-banner">
+      <div class="top-banner-text">
+        <h2>Bekal <em>CUAN</em><br />sampingan dari AI</h2>
+        <p>Cukup modal HP. Cocok buat pemula &amp; ibu rumah tangga.</p>
+      </div>
+      <div class="guarantee-badge">
+        <small>Jaminan</small>
+        <span>BISA</span>
+        <small>1–2 Hari</small>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <section class="hero" style="padding-top: 4px;">
+      <div class="brand-pill">✦ Kelas AI Video &amp; Foto</div>
+      <h1>Paling <em>PRAKTIS</em><br />di Indonesia</h1>
+      <p class="hero-sub">Mulai dari <strong>NOL</strong>, cukup pakai <strong>HP</strong>.<br />Dibimbing sampai <strong>BISA!</strong></p>
+
+      <!-- Main Offer Card -->
       <div class="offer-card" id="offer">
         <div class="tool-icons">
           <div class="tool-icon">🤖</div>
@@ -217,7 +440,7 @@
           <div class="tool-icon">✨</div>
         </div>
         <div class="offer-title">Kelas AI Video &amp; Foto</div>
-        <p class="offer-desc">Bikin video &amp; foto AI pakai ChatGPT, Flow &amp; Gemini, plus cara monetisasinya.</p>
+        <p class="offer-desc">Bikin video &amp; foto AI pakai ChatGPT, Flow &amp; Gemini, plus cara cuannya.</p>
         <div class="meta-row">
           <span>📚 43 Materi</span>
           <span>🗓 Update Desember 2026</span>
@@ -235,11 +458,19 @@
         <div class="list-heading">Yang kamu dapatkan:</div>
         <ul class="check-list">
           <li>Diajarin dari 0, khusus pemula</li>
-          <li>Video materi step-by-step mudah diikuti</li>
+          <li>Jaminan bisa 1–2 hari</li>
+          <li>Video materi step-by-step</li>
+          <li>Tools otomatis prompt</li>
+          <li>Menu Trend Video Viral terbaru</li>
           <li>Bisa request prompt video viral</li>
-          <li>Kelas motion &amp; video animasi</li>
-          <li>Bonus cara jualan produk digital</li>
-          <li>Grup diskusi WhatsApp &amp; akses selamanya</li>
+          <li>Kelas Motion, video animasi</li>
+          <li>6 jalan cuan dari AI</li>
+          <li>Radar produk affiliate tiap hari</li>
+          <li>Bonus cara cuan produk digital</li>
+          <li>Solusi kalau kredit Flow habis</li>
+          <li>Private chat mentor</li>
+          <li>Grup diskusi WhatsApp</li>
+          <li>Akses selamanya, update terus</li>
         </ul>
 
         <a class="btn btn-primary" id="mainCheckoutBtn" href="#" target="_blank" rel="noopener noreferrer">JOIN KELAS →</a>
@@ -248,27 +479,62 @@
       </div>
     </section>
 
-    <!-- Contoh Hasil -->
+    <!-- Featured Example -->
+    <div class="featured-box">
+      <div class="pill-head">+ Contoh hasil materi kelas</div>
+      <div class="featured-stage">
+        <div class="mini-inset">
+          <span class="tag-chip">+ FOTO AI</span>
+        </div>
+        <span class="tag-chip">▶ VIDEO AI</span>
+      </div>
+    </div>
+
+    <!-- Hasil Karya -->
     <section id="hasil">
-      <div class="showcase-card">
-        <div class="showcase-pill">+ Contoh hasil materi kelas</div>
-        <div class="thumb-grid">
-          <div class="thumb">
-            <span class="thumb-badge">▶ VIDEO</span>
-            <div class="thumb-title">Podcast AI</div>
-          </div>
-          <div class="thumb">
-            <span class="thumb-badge">▶ VIDEO</span>
-            <div class="thumb-title">Rakit Miniatur</div>
-          </div>
-          <div class="thumb">
-            <span class="thumb-badge">▶ VIDEO</span>
-            <div class="thumb-title">Cerita Animasi</div>
-          </div>
-          <div class="thumb">
-            <span class="thumb-badge">FOTO AI</span>
-            <div class="thumb-title">Poster Produk</div>
-          </div>
+      <div class="sec-kicker">Hasil Karya</div>
+      <h2 class="sec-title">Bisa bikin <em>apa aja?</em></h2>
+      <p class="sec-sub">Semua dibuat pakai AI, dari materi kelas.</p>
+      <div class="works-grid">
+        <div class="work-card">
+          <div class="work-top"><span class="tag-chip">↗</span><span class="tag-chip">▶ VIDEO</span></div>
+          <div class="work-label">Video Affiliate</div>
+        </div>
+        <div class="work-card">
+          <div class="work-top"><span></span><span class="tag-chip">▶ VIDEO</span></div>
+          <div class="work-label">Iklan Produk</div>
+        </div>
+        <div class="work-card">
+          <div class="work-top"><span></span><span class="tag-chip">📷 FOTO</span></div>
+          <div class="work-label">Foto Produk Premium</div>
+        </div>
+        <div class="work-card">
+          <div class="work-top"><span></span><span class="tag-chip">▶ VIDEO</span></div>
+          <div class="work-label">ASMR Viral</div>
+        </div>
+        <div class="work-card">
+          <div class="work-top"><span></span><span class="tag-chip">▶ VIDEO</span></div>
+          <div class="work-label">Podcast AI</div>
+        </div>
+        <div class="work-card">
+          <div class="work-top"><span></span><span class="tag-chip">▶ VIDEO</span></div>
+          <div class="work-label">Rakit Miniatur</div>
+        </div>
+        <div class="work-card">
+          <div class="work-top"><span class="tag-chip">↗</span><span class="tag-chip">▶ VIDEO</span></div>
+          <div class="work-label">Film Pendek</div>
+        </div>
+        <div class="work-card">
+          <div class="work-top"><span></span><span class="tag-chip">▶ VIDEO</span></div>
+          <div class="work-label">Objek Berbicara</div>
+        </div>
+        <div class="work-card">
+          <div class="work-top"><span></span><span class="tag-chip">▶ VIDEO</span></div>
+          <div class="work-label">Cerita Animasi 3D</div>
+        </div>
+        <div class="work-card">
+          <div class="work-top"><span></span><span class="tag-chip">▶ VIDEO</span></div>
+          <div class="work-label">Video Fakta Unik</div>
         </div>
       </div>
     </section>
@@ -277,37 +543,57 @@
     <section id="testimoni">
       <div class="sec-kicker">Testimoni</div>
       <h2 class="sec-title">Member yang <em>udah cuan</em></h2>
-      <p class="sec-sub">Cerita asli dari member kelas.</p>
-      <div class="h-scroll">
-        <div class="testi-card">
-          <div class="testi-head">
-            <div class="testi-user">
-              <div class="avatar">D</div>
-              <div>
-                <div class="testi-name">Dessy ✓</div>
-                <div class="testi-role">Member kelas</div>
+      <p class="sec-sub">Chat asli dari member kelas.</p>
+      <div class="carousel-wrap">
+        <div class="h-scroll" id="testiScroll">
+          <div class="testi-card">
+            <div class="testi-head">
+              <div class="testi-user">
+                <div class="avatar">D</div>
+                <div>
+                  <div class="testi-name">Dessy ✓</div>
+                  <div class="testi-role">Member kelas</div>
+                </div>
               </div>
+              <span class="testi-tag">AFFILIATE</span>
             </div>
-            <span class="testi-tag">AFFILIATE</span>
+            <div class="testi-body">"Dari kelas ini jadi ngerti AI, bisa mulai alhamdulillah dapat komisi tiap bulannya."</div>
           </div>
-          <div class="testi-body">
-            "Dari kelas ini jadi ngerti AI dan alhamdulillah bisa rutin bikin konten produk dan dapat komisi tiap bulan."
+          <div class="testi-card">
+            <div class="testi-head">
+              <div class="testi-user">
+                <div class="avatar">K</div>
+                <div>
+                  <div class="testi-name">Koko ✓</div>
+                  <div class="testi-role">Member kelas</div>
+                </div>
+              </div>
+              <span class="testi-tag">PECAH TELUR</span>
+            </div>
+            <div class="testi-body">"Akhirnya pecah telur, ada pembeli pertama pesan 2 video."</div>
+          </div>
+          <div class="testi-card">
+            <div class="testi-head">
+              <div class="testi-user">
+                <div class="avatar">K</div>
+                <div>
+                  <div class="testi-name">Kris ✓</div>
+                  <div class="testi-role">Member kelas</div>
+                </div>
+              </div>
+              <span class="testi-tag">KOMISI 2 HARI</span>
+            </div>
+            <div class="testi-body">"Alhamdulillah baru 2 hari udah ada komisinya dari konten yang dibuat pakai HP."</div>
           </div>
         </div>
-        <div class="testi-card">
-          <div class="testi-head">
-            <div class="testi-user">
-              <div class="avatar">U</div>
-              <div>
-                <div class="testi-name">Uci ✓</div>
-                <div class="testi-role">Member kelas</div>
-              </div>
-            </div>
-            <span class="testi-tag">PENGHASILAN AI</span>
+        <div class="carousel-nav">
+          <button class="nav-btn" type="button" onclick="scrollTesti(-1)">←</button>
+          <div class="dots">
+            <span class="dot active"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
           </div>
-          <div class="testi-body">
-            "Ilmunya sangat bermanfaat dan mudah dipraktekkan langsung dari HP, cocok banget buat pemula."
-          </div>
+          <button class="nav-btn" type="button" onclick="scrollTesti(1)">→</button>
         </div>
       </div>
       <p class="disclaimer">Hasil tiap orang berbeda, tergantung usaha dan konsistensi.</p>
@@ -324,7 +610,11 @@
         </div>
         <div class="item-row">
           <div class="icon-box">✓</div>
-          <div><h3>Pengen cuan sampingan dari HP di rumah</h3></div>
+          <div><h3>Ibu rumah tangga, atau belum pernah praktek sama sekali</h3></div>
+        </div>
+        <div class="item-row">
+          <div class="icon-box">✓</div>
+          <div><h3>Pengen cuan sampingan dari HP, sambil di rumah</h3></div>
         </div>
         <div class="item-row">
           <div class="icon-box">✓</div>
@@ -353,39 +643,74 @@
           <div class="icon-box">⚡</div>
           <div>
             <h3>Tools prompt otomatis</h3>
-            <p>Tinggal salin-tempel, bahkan versi gratis juga bisa.</p>
+            <p>Prompt otomatis tanpa mikir, tinggal salin-tempel. Akun gratis juga bisa.</p>
+          </div>
+        </div>
+        <div class="item-row">
+          <div class="icon-box">💰</div>
+          <div>
+            <h3>Materi Cuan Dari AI</h3>
+            <p>6 jalan cuan, dari buka jasa sampai jadi clipper.</p>
           </div>
         </div>
         <div class="item-row">
           <div class="icon-box">💬</div>
           <div>
-            <h3>Grup diskusi &amp; mentor</h3>
+            <h3>Private chat mentor</h3>
             <p>Bingung? Tanya langsung sampai bisa.</p>
+          </div>
+        </div>
+        <div class="item-row">
+          <div class="icon-box">👥</div>
+          <div>
+            <h3>Grup diskusi WhatsApp</h3>
+            <p>Belajar bareng teman sekelas.</p>
           </div>
         </div>
         <div class="item-row">
           <div class="icon-box">∞</div>
           <div>
             <h3>Kelas permanen</h3>
-            <p>Bayar sekali, akses selamanya, materi baru terus ditambah.</p>
+            <p>Bayar sekali, akses selamanya. Materi baru terus ditambah.</p>
+          </div>
+        </div>
+        <div class="item-row">
+          <div class="icon-box">🎁</div>
+          <div>
+            <h3>Cara cuan produk digital <span class="bonus-tag">BONUS</span></h3>
+            <p>Jualan produk digital + bikin di Canva.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Materi Chips -->
+    <!-- Running Materi Chips -->
     <section id="materi">
       <div class="sec-kicker">Materi</div>
       <h2 class="sec-title">43 materi di <em>satu kelas</em></h2>
-      <div class="chips-wrap">
-        <span class="chip highlight">Video Affiliate</span>
-        <span class="chip">Poster &amp; Foto Produk</span>
-        <span class="chip">Avatar Lipsync</span>
-        <span class="chip">Film Pendek</span>
-        <span class="chip">Tiru Video Viral</span>
-        <span class="chip">Affiliate IG &amp; Facebook</span>
-        <span class="chip">Keranjang Kuning</span>
+      <div class="marquee-box">
+        <div class="marquee-row">
+          <span class="chip highlight">Video Affiliate</span>
+          <span class="chip">Poster &amp; Foto Produk</span>
+          <span class="chip">Objek Berbicara</span>
+          <span class="chip">Tiru Video Viral</span>
+          <span class="chip highlight">Video Affiliate</span>
+          <span class="chip">Poster &amp; Foto Produk</span>
+          <span class="chip">Objek Berbicara</span>
+          <span class="chip">Tiru Video Viral</span>
+        </div>
+        <div class="marquee-row reverse">
+          <span class="chip">Avatar Lipsync</span>
+          <span class="chip highlight">Film Pendek</span>
+          <span class="chip">Affiliate Keranjang Kuning</span>
+          <span class="chip">Affiliate IG &amp; Facebook</span>
+          <span class="chip">Avatar Lipsync</span>
+          <span class="chip highlight">Film Pendek</span>
+          <span class="chip">Affiliate Keranjang Kuning</span>
+          <span class="chip">Affiliate IG &amp; Facebook</span>
+        </div>
       </div>
+      <p class="more-note">+ Materi baru terus ditambah</p>
     </section>
 
     <!-- Final CTA -->
@@ -400,9 +725,10 @@
       </div>
     </section>
 
-    <footer>© 2026 Nama Brand Anda • GitHub Pages</footer>
+    <footer>© 2026 Nama Brand Anda</footer>
   </main>
 
+  <!-- Sticky Bottom Bar -->
   <div class="sticky-bar">
     <div class="sticky-inner">
       <div class="sticky-price">
@@ -414,12 +740,25 @@
   </div>
 
   <script>
-    // Ganti dengan link checkout Lynk.id / Mayar / WhatsApp Bisnis milik Anda
+    // Ganti dengan link checkout Lynk.id / Mayar / WhatsApp Bisnis Anda
     const CHECKOUT_URL = "https://lynk.id/USERNAME-ANDA";
 
     ["mainCheckoutBtn", "finalCheckoutBtn", "stickyCheckoutBtn"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.href = CHECKOUT_URL;
+    });
+
+    const testiScroll = document.getElementById("testiScroll");
+    const dots = document.querySelectorAll(".dot");
+
+    function scrollTesti(dir) {
+      const step = testiScroll.clientWidth * 0.9;
+      testiScroll.scrollBy({ left: dir * step, behavior: "smooth" });
+    }
+
+    testiScroll.addEventListener("scroll", () => {
+      const idx = Math.round(testiScroll.scrollLeft / (testiScroll.clientWidth * 0.9));
+      dots.forEach((d, i) => d.classList.toggle("active", i === idx));
     });
   </script>
 </body>
